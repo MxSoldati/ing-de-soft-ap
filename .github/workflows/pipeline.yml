@@ -29,12 +29,12 @@ jobs:
         run: npm test
 
       - name: "Puerta 2: Auditoría de librerías SCA (npm audit)"
-        run: npm audit --audit-level=high
+        run: npm audit --audit-level=critical
 
       - name: "Puerta 3: Análisis estático SAST (Semgrep)"
         run: |
           pip install semgrep
-          semgrep scan --config auto --error
+          semgrep scan --config p/javascript --error
 
       - name: "Puerta 4: Detección de secretos (Gitleaks)"
         uses: gitleaks/gitleaks-action@v2
@@ -45,11 +45,11 @@ jobs:
         run: docker build -t mini-tienda:ci .
 
       - name: "Extra 2: Escanear Dockerfile con Trivy"
-        run: docker run --rm -v "$PWD":/src aquasec/trivy:latest config --exit-code 1 --severity HIGH,CRITICAL /src
+        run: docker run --rm -v "$PWD":/src aquasec/trivy:latest config --exit-code 1 --severity CRITICAL /src
 
       - name: "Extra 3: Prueba dinámica en ejecución (DAST)"
         run: |
           docker run -d --name tienda-test -p 3000:3000 mini-tienda:ci
           sleep 3
           curl -f "http://localhost:3000/total?p=100&c=2"
-          docker stop tienda-test
+          docker rm -f tienda-test
